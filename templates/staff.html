@@ -77,12 +77,12 @@
       <tr class="{% if t.status == 'called' %}table-success{% endif %}">
         <th scope="row">{{ t.id }}</th>
         <td>
-          {{ t.visitor.name }}
+          {{ t.person }}
           {% if t.is_priority %}<span class="badge text-bg-info">Priority</span>{% endif %}
         </td>
-        <td>{{ names[t.service_id] }}</td>
+        <td>{{ t.service }}</td>
         <td><span class="badge {{ badge_class[t.status] }}">{{ t.status|capitalize }}</span></td>
-        <td>{{ t.window.number if t.window else '—' }}</td>
+        <td>{{ t.window_number if t.window_number else '—' }}</td>
         <td>{{ t.created_at|local }}</td>
         <td>
           <div class="d-flex gap-2">

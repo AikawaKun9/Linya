@@ -15,6 +15,7 @@ from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Ticket, Visitor, Window, db
+from queries import waiting_list
 
 load_dotenv()
 
@@ -178,14 +179,7 @@ def leave_queue(ticket_id):
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by((Ticket.status == "called").desc(),
-                      Ticket.is_priority.desc(),
-                      Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    queue = db.session.scalars(stmt).all()
+    queue = waiting_list(service_id)  # one join query for the whole table
 
     services = all_services()
     names = {s.id: s.name for s in services}
