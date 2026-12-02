@@ -79,6 +79,7 @@
         <td>
           {{ t.person }}
           {% if t.is_priority %}<span class="badge text-bg-info">Priority</span>{% endif %}
+                    {% if t.waiting_long %}<span class="badge text-bg-danger">Waiting long</span>{% endif %}
         </td>
         <td>{{ t.service }}</td>
         <td><span class="badge {{ badge_class[t.status] }}">{{ t.status|capitalize }}</span></td>

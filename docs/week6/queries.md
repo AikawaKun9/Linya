@@ -46,3 +46,39 @@ SELECT position, in_line FROM line WHERE id = :ticket_id
 - Only waiting tickets are numbered, so called, served and left tickets are not counted.
 
 **Check:** I made 3 tickets for one service (9, 10, 11), with ticket 11 as priority. My place showed you'r next for ticket 11, "You are number 2 of 3 in line (Ticket 9)", and "You are number 3 of 3 in line (Ticket 10)" , which matches the order from `SELECT ... ORDER BY is_priority DESC, created_at, id`. After I called and served tickets, the numbers behind them dropped within 10 seconds.
+
+
+## 3. Daily summary: GROUP BY, FILTER and a CTE (FR-06)
+
+```sql
+WITH daily AS (
+    SELECT (created_at AT TIME ZONE 'Asia/Manila')::date AS day,
+           COUNT(*) AS joined,
+           COUNT(*) FILTER (WHERE status = 'served')  AS served,
+           COUNT(*) FILTER (WHERE status = 'no-show') AS no_show,
+           COUNT(*) FILTER (WHERE status = 'left')    AS left_queue
+    FROM tickets GROUP BY 1
+)
+SELECT day, joined, served, no_show, left_queue,
+       ROUND(100.0 * served / joined, 1) AS served_pct
+FROM daily ORDER BY day DESC LIMIT 7
+```
+
+## 4. Today by service: LEFT JOIN (FR-06)
+
+The date condition is in `ON`, not `WHERE`, so services with no tickets today still appear.
+
+## 5. Waiting longer than average: scalar subquery (FR-03)
+
+`t.status = 'waiting' AND t.created_at < now() - (SELECT AVG(called_at - created_at) FROM tickets WHERE called_at IS NOT NULL)`
+
+## 6. People who left before being served: GROUP BY and HAVING (FR-14)
+
+This is the report my staff persona wants. `HAVING` keeps only the days and services where someone left.
+
+## Check by hand
+
+| Query | Expected (by hand) | Actual | Match? |
+| --- | --- | --- | --- |
+| Daily summary, today | joined 5, served 3, no-show 0, left 1 | 5 | [X] |
+| Today by service | Enrollment Concerns 2, Submit Requirements 3 | 5 | [X] |

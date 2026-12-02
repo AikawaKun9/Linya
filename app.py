@@ -15,7 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Ticket, Visitor, Window, db
-from queries import queue_position, waiting_list
+from queries import daily_summary, left_report, queue_position, services_today, waiting_list
 
 load_dotenv()
 
@@ -238,7 +238,11 @@ def staff_action(ticket_id, action):
     return redirect(url_for("staff_dashboard",
                             service_id=request.form.get("service_id", type=int)))
 
-
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template("reports.html", days=daily_summary(),
+                           services=services_today(), left=left_report())
+    
 # ---------- staff: manage services ----------
 
 @app.get("/staff/services")
