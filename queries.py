@@ -1,7 +1,7 @@
 """SQL queries for the queue, written with text() and named parameters."""
-from sqlalchemy import text
+from sqlalchemy import func, text
 
-from models import db
+from models import Ticket, db
 
 WAITING_LIST = text("""
     SELECT t.id,
@@ -111,3 +111,26 @@ LEFT_REPORT = text("""
 def left_report():
     """FR-14: how many people left before being served, per service per day."""
     return db.session.execute(LEFT_REPORT).mappings().all()
+
+
+def call_next(window, service_id=None):
+    """Call the next waiting ticket: priority first, then the oldest.
+
+    FOR UPDATE SKIP LOCKED locks the row we pick, so two staff pressing the
+    button at the same moment get two different tickets, never the same one.
+    """
+    stmt = (db.select(Ticket)
+            .where(Ticket.status == "waiting")
+            .order_by(Ticket.is_priority.desc(), Ticket.created_at, Ticket.id)
+            .limit(1)
+            .with_for_update(skip_locked=True))
+    if service_id:
+        stmt = stmt.where(Ticket.service_id == service_id)
+    t = db.session.scalars(stmt).first()
+    if t is None:
+        return None
+    t.status = "called"
+    t.window = window
+    t.called_at = func.now()  # the database fills in the time
+    db.session.commit()       # commit releases the lock
+    return t

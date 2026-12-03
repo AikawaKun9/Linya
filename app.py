@@ -15,7 +15,8 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Ticket, Visitor, Window, db
-from queries import daily_summary, left_report, queue_position, services_today, waiting_list
+from queries import (call_next as call_next_ticket, daily_summary, left_report,
+                     queue_position, services_today, waiting_list)
 
 load_dotenv()
 
@@ -184,23 +185,11 @@ def call_next():
         flash("Choose a window.", "danger")
         return redirect(url_for("staff_dashboard", service_id=service_id))
 
-    stmt = (db.select(Ticket)
-            .where(Ticket.status == "waiting")
-            .order_by(Ticket.is_priority.desc(), Ticket.created_at, Ticket.id)
-            .limit(1))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    nxt = db.session.scalar(stmt)
-
-    if nxt is None:
+    t = call_next_ticket(window, service_id)  # locks the row it picks
+    if t is None:
         flash("No one is waiting.", "warning")
-        return redirect(url_for("staff_dashboard", service_id=service_id))
-
-    nxt.status = "called"
-    nxt.window = window
-    nxt.called_at = func.now()  # the database fills in the time
-    db.session.commit()
-    flash(f"Called ticket #{nxt.id} to Window {window.number}.", "success")
+    else:
+        flash(f"Called ticket #{t.id} to Window {window.number}.", "success")
     return redirect(url_for("staff_dashboard", service_id=service_id))
 
 
