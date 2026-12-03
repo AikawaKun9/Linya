@@ -15,6 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Ticket, Visitor, Window, db
+from api import api
 from queries import (call_next as call_next_ticket, daily_summary, left_report,
                      queue_position, services_today, waiting_list)
 
@@ -27,7 +28,7 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
-
+app.register_blueprint(api)
 
 @app.cli.command("seed")
 def seed():
