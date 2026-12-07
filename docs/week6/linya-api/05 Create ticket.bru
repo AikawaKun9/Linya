@@ -1,0 +1,31 @@
+meta {
+  name: 05 Create ticket
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/api/v1/tickets
+  body: json
+  auth: none
+}
+
+body:json {
+  {"name": "Magic", "student_id": "2024-1234", "service_id": 1, "is_priority": false}
+}
+
+script:post-response {
+  bru.setVar("ticket_id", res.body.id);
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("status is waiting", function() {
+    expect(res.body.status).to.equal("waiting");
+  });
+  test("Location header points to the new ticket", function() {
+    expect(res.getHeader("location")).to.contain("/api/v1/tickets/");
+  });
+}

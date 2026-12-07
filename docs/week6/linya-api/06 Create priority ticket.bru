@@ -1,0 +1,28 @@
+meta {
+  name: 06 Create priority ticket
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base_url}}/api/v1/tickets
+  body: json
+  auth: none
+}
+
+body:json {
+  {"name": "Cara", "service_id": 1, "is_priority": true}
+}
+
+script:post-response {
+  bru.setVar("priority_id", res.body.id);
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("is_priority is true", function() {
+    expect(res.body.is_priority).to.equal(true);
+  });
+}

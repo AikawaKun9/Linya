@@ -1,0 +1,17 @@
+meta {
+  name: 04 List windows wrong method
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{base_url}}/api/v1/windows
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 405", function() {
+    expect(res.status).to.equal(405);
+  });
+}

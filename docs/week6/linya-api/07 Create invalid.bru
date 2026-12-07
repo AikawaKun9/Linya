@@ -1,0 +1,24 @@
+meta {
+  name: 07 Create invalid
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{base_url}}/api/v1/tickets
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("status is 422", function() {
+    expect(res.status).to.equal(422);
+  });
+  test("name error is reported", function() {
+    expect(res.body.errors.name).to.equal("Required, up to 80 characters.");
+  });
+}

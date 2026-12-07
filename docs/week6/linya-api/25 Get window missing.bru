@@ -1,0 +1,17 @@
+meta {
+  name: 25 Get window missing
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{base_url}}/api/v1/windows/99999
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}

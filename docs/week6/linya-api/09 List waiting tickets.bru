@@ -1,0 +1,20 @@
+meta {
+  name: 09 List waiting tickets
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{base_url}}/api/v1/tickets?status=waiting
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("default limit is 20", function() {
+    expect(res.body.limit).to.equal(20);
+  });
+}

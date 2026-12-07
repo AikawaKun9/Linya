@@ -1,0 +1,20 @@
+meta {
+  name: 11 Get ticket
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{base_url}}/api/v1/tickets/{{ticket_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("service_id is 1", function() {
+    expect(res.body.service_id).to.equal(1);
+  });
+}

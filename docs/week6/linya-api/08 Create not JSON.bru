@@ -1,0 +1,17 @@
+meta {
+  name: 08 Create not JSON
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base_url}}/api/v1/tickets
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}

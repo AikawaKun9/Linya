@@ -1,0 +1,31 @@
+meta {
+  name: 16 Call next
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{base_url}}/api/v1/services/1/call-next
+  body: json
+  auth: none
+}
+
+body:json {
+  {"window": 1}
+}
+
+script:post-response {
+  bru.setVar("called_id", res.body.id);
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("status is called", function() {
+    expect(res.body.status).to.equal("called");
+  });
+  test("window is 1", function() {
+    expect(res.body.window).to.equal(1);
+  });
+}

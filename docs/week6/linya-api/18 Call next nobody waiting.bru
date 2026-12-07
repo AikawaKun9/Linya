@@ -1,0 +1,21 @@
+meta {
+  name: 18 Call next nobody waiting
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{base_url}}/api/v1/services/4/call-next
+  body: json
+  auth: none
+}
+
+body:json {
+  {"window": 1}
+}
+
+tests {
+  test("status is 409", function() {
+    expect(res.status).to.equal(409);
+  });
+}

@@ -1,0 +1,24 @@
+meta {
+  name: 17 Serve the called ticket
+  type: http
+  seq: 17
+}
+
+patch {
+  url: {{base_url}}/api/v1/tickets/{{called_id}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status": "served"}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("status is served", function() {
+    expect(res.body.status).to.equal("served");
+  });
+}

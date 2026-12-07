@@ -1,0 +1,17 @@
+meta {
+  name: 24 Get window
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{base_url}}/api/v1/windows/5
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}
