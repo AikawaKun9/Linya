@@ -1,0 +1,21 @@
+meta {
+  name: 23 Add window again
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{base_url}}/api/v1/windows
+  body: json
+  auth: none
+}
+
+body:json {
+  {"number": 5}
+}
+
+tests {
+  test("status is 409", function() {
+    expect(res.status).to.equal(409);
+  });
+}

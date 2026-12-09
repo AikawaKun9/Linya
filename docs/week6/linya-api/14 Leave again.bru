@@ -1,0 +1,21 @@
+meta {
+  name: 14 Leave again
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{base_url}}/api/v1/tickets/{{ticket_id}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status": "left"}
+}
+
+tests {
+  test("status is 409", function() {
+    expect(res.status).to.equal(409);
+  });
+}

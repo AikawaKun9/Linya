@@ -1,0 +1,17 @@
+meta {
+  name: 21 Delete again
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{base_url}}/api/v1/tickets/{{priority_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}

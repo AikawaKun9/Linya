@@ -26,4 +26,9 @@ Linya is a queue system for the campus registrar. Students get a queue number fo
 | `/queue/<number>` | My place (ticket number, status, people ahead) |
 | `/staff` | Staff dashboard |
 
+
+## API
+
+API: [docs/api.md](docs/api.md).
+
 Note: the staff dashboard has no login yet. Staff login is planned for a later week. Tickets are now stored into PostgreSQL.

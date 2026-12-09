@@ -25,9 +25,8 @@
 
           <p id="position-text" class="fs-3 fw-semibold mt-3 mb-2">
             {% if ticket.status == 'waiting' %}
-              {% if ahead == 0 %}You're next!
-              {% elif ahead == 1 %}1 person ahead of you
-              {% else %}{{ ahead }} people ahead of you{% endif %}
+              {% if position == 1 %}You're next!
+              {% else %}You are number {{ position }} of {{ in_line }} in line{% endif %}
             {% elif ticket.status == 'called' %}It's your turn!
             {% elif ticket.status == 'served' %}You have been served.
             {% else %}You are no longer in the queue.{% endif %}
@@ -74,9 +73,8 @@
 
   function positionText(d) {
     if (d.status === "waiting") {
-      if (d.ahead === 0) return "You're next!";
-      if (d.ahead === 1) return "1 person ahead of you";
-      return d.ahead + " people ahead of you";
+      if (d.position === 1) return "You're next!";
+      return "You are number " + d.position + " of " + d.in_line + " in line";
     }
     if (d.status === "called") return "It's your turn!";
     if (d.status === "served") return "You have been served.";

@@ -1,4 +1,4 @@
-"""Linya: a queue system for the campus registrar (CCC181 Week 4).
+"""Linya: a queue system for the campus registrar (CCC181 Week 6).
 
 Run it with:
     flask --app app run --debug
@@ -11,10 +11,13 @@ from datetime import timedelta, timezone
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask_migrate import Migrate
-from sqlalchemy import and_, func, or_
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Ticket, Visitor, Window, db
+from api import api
+from queries import (call_next as call_next_ticket, daily_summary, left_report,
+                     queue_position, services_today, waiting_list)
 
 load_dotenv()
 
@@ -25,7 +28,7 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
-
+app.register_blueprint(api)
 
 @app.cli.command("seed")
 def seed():
@@ -50,7 +53,7 @@ def seed():
     print("Services and windows are ready.")
 
 
-#helpers
+# ---------- helpers ----------
 
 PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
 
@@ -74,27 +77,7 @@ def all_windows():
     return db.session.scalars(db.select(Window).order_by(Window.number)).all()
 
 
-def people_ahead(t):
-    """Count waiting tickets for the same service that will be called before t.
-
-    Priority tickets go first. Within the same lane, earlier join time goes first.
-    """
-    earlier_same_lane = and_(Ticket.is_priority == t.is_priority,
-                             Ticket.created_at < t.created_at)
-    if t.is_priority:
-        before_me = earlier_same_lane
-    else:
-        before_me = or_(Ticket.is_priority.is_(True), earlier_same_lane)
-
-    stmt = (db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.service_id == t.service_id,
-                   Ticket.status == "waiting",
-                   before_me))
-    return db.session.scalar(stmt)
-
-
-#student pages
+# ---------- student pages ----------
 
 @app.route("/")
 def index():
@@ -151,14 +134,16 @@ def join():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)  # window function, priority first
     return render_template("ticket.html", ticket=t, service=t.service,
-                           ahead=people_ahead(t))
+                           position=position, in_line=in_line)
 
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t),
+    position, in_line = queue_position(t.id)
+    return {"status": t.status, "position": position, "in_line": in_line,
             "window": t.window.number if t.window else None}
 
 
@@ -173,19 +158,12 @@ def leave_queue(ticket_id):
     return redirect(url_for("index"))
 
 
-#staff
+# ---------- staff: queue ----------
 
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by((Ticket.status == "called").desc(),
-                      Ticket.is_priority.desc(),
-                      Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    queue = db.session.scalars(stmt).all()
+    queue = waiting_list(service_id)  # one join query for the whole table
 
     services = all_services()
     names = {s.id: s.name for s in services}
@@ -208,23 +186,11 @@ def call_next():
         flash("Choose a window.", "danger")
         return redirect(url_for("staff_dashboard", service_id=service_id))
 
-    stmt = (db.select(Ticket)
-            .where(Ticket.status == "waiting")
-            .order_by(Ticket.is_priority.desc(), Ticket.created_at)
-            .limit(1))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    nxt = db.session.scalar(stmt)
-
-    if nxt is None:
+    t = call_next_ticket(window, service_id)  # locks the row it picks
+    if t is None:
         flash("No one is waiting.", "warning")
-        return redirect(url_for("staff_dashboard", service_id=service_id))
-
-    nxt.status = "called"
-    nxt.window = window
-    nxt.called_at = func.now()  # the database fills in the time
-    db.session.commit()
-    flash(f"Called ticket #{nxt.id} to Window {window.number}.", "success")
+    else:
+        flash(f"Called ticket #{t.id} to Window {window.number}.", "success")
     return redirect(url_for("staff_dashboard", service_id=service_id))
 
 
@@ -262,8 +228,12 @@ def staff_action(ticket_id, action):
     return redirect(url_for("staff_dashboard",
                             service_id=request.form.get("service_id", type=int)))
 
-
-#staff: manage services
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template("reports.html", days=daily_summary(),
+                           services=services_today(), left=left_report())
+    
+# ---------- staff: manage services ----------
 
 @app.get("/staff/services")
 def services_list():

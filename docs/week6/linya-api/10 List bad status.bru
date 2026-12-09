@@ -1,0 +1,17 @@
+meta {
+  name: 10 List bad status
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{base_url}}/api/v1/tickets?status=nope
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}

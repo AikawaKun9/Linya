@@ -1,0 +1,21 @@
+meta {
+  name: 19 Call next bad window
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{base_url}}/api/v1/services/7/call-next
+  body: json
+  auth: none
+}
+
+body:json {
+  {"window": 999}
+}
+
+tests {
+  test("status is 422", function() {
+    expect(res.status).to.equal(422);
+  });
+}

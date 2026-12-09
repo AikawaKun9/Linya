@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Reports · Linya{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Reports</h1>
+  <a class="btn btn-outline-secondary" href="{{ url_for('staff_dashboard') }}">Back to dashboard</a>
+</div>
+
+<h2 class="h5 mt-4">Last 7 days</h2>
+{% if days %}
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+    <caption>Tickets per day (Philippine time). Served % is served divided by joined.</caption>
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Day</th>
+        <th scope="col">Joined</th>
+        <th scope="col">Served</th>
+        <th scope="col">No-show</th>
+        <th scope="col">Left</th>
+        <th scope="col">Served %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in days %}
+      <tr>
+        <th scope="row">{{ d.day.strftime('%b %d, %Y') }}</th>
+        <td>{{ d.joined }}</td>
+        <td>{{ d.served }}</td>
+        <td>{{ d.no_show }}</td>
+        <td>{{ d.left_queue }}</td>
+        <td>{{ d.served_pct }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-light border" role="status">No tickets yet.</div>
+{% endif %}
+
+<h2 class="h5 mt-4">Today by service</h2>
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+    <caption>Every service is listed, including ones with no tickets today. Averages are in minutes.</caption>
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Service</th>
+        <th scope="col">Tickets today</th>
+        <th scope="col">Average wait to be called</th>
+        <th scope="col">Average time at the window</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in services %}
+      <tr>
+        <th scope="row">{{ s.name }}</th>
+        <td>{{ s.tickets }}</td>
+        <td>{% if s.avg_wait %}{{ (s.avg_wait.total_seconds() / 60)|round(1) }} min{% else %}—{% endif %}</td>
+        <td>{% if s.avg_service %}{{ (s.avg_service.total_seconds() / 60)|round(1) }} min{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5 mt-4">People who left before being served</h2>
+{% if left %}
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+    <caption>Per service per day, for days when at least one person left (last 20 rows).</caption>
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Day</th>
+        <th scope="col">Service</th>
+        <th scope="col">Joined</th>
+        <th scope="col">Left</th>
+        <th scope="col">Left %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in left %}
+      <tr>
+        <th scope="row">{{ r.day.strftime('%b %d, %Y') }}</th>
+        <td>{{ r.service }}</td>
+        <td>{{ r.joined }}</td>
+        <td>{{ r.left_queue }}</td>
+        <td>{{ r.left_pct }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-light border" role="status">Nobody has left the queue yet.</div>
+{% endif %}
+{% endblock %}

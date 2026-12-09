@@ -1,0 +1,21 @@
+meta {
+  name: 15 Change invalid
+  type: http
+  seq: 15
+}
+
+patch {
+  url: {{base_url}}/api/v1/tickets/99999
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status": "nope"}
+}
+
+tests {
+  test("status is 422", function() {
+    expect(res.status).to.equal(422);
+  });
+}

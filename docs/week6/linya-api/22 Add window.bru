@@ -1,0 +1,28 @@
+meta {
+  name: 22 Add window
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{base_url}}/api/v1/windows
+  body: json
+  auth: none
+}
+
+body:json {
+  {"number": 6}
+}
+
+script:post-response {
+  bru.setVar("window_id", res.body.id);
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("Location header points to the new window", function() {
+    expect(res.getHeader("location")).to.contain("/api/v1/windows/");
+  });
+}

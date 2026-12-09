@@ -1,0 +1,24 @@
+meta {
+  name: 13 Leave
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{base_url}}/api/v1/tickets/3
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status": "served"}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("status is left", function() {
+    expect(res.body.status).to.equal("left");
+  });
+}
