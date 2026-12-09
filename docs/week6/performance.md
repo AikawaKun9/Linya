@@ -2,7 +2,7 @@
 
 ## Test data
 
-I added 50 test visitors and 200,000 tickets over 90 days in my development database, then ran `ANALYZE tickets`. About 0.5% were waiting.
+I added 50 test visitors and 400,000 (ran the generator twice) tickets over 90 days in my development database, then ran `ANALYZE tickets`. About 0.5% were waiting.
 
 ## The query
 

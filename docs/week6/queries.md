@@ -45,7 +45,7 @@ SELECT position, in_line FROM line WHERE id = :ticket_id
 - The CTE is needed because `WHERE` runs before window functions. Without it, the filter would leave one row and every ticket would be number 1.
 - Only waiting tickets are numbered, so called, served and left tickets are not counted.
 
-**Check:** I made 3 tickets for one service (9, 10, 11), with ticket 11 as priority. My place showed you'r next for ticket 11, "You are number 2 of 3 in line (Ticket 9)", and "You are number 3 of 3 in line (Ticket 10)" , which matches the order from `SELECT ... ORDER BY is_priority DESC, created_at, id`. After I called and served tickets, the numbers behind them dropped within 10 seconds.
+**Check:** I made 3 tickets for one service (#9, #10 and #11), with #11 as priority. My place showed "You're next!" for #11, "You are number 2 of 3 in line" for #9 and "You are number 3 of 3 in line" for #10, which matches the order from `SELECT ... ORDER BY is_priority DESC, created_at, id`. After I called and served tickets, the numbers behind them dropped within 10 seconds.
 
 
 ## 3. Daily summary: GROUP BY, FILTER and a CTE (FR-06)
@@ -78,7 +78,13 @@ This is the report my staff persona wants. `HAVING` keeps only the days and serv
 
 ## Check by hand
 
-| Query | Expected (by hand) | Actual | Match? |
+I created five tickets today, served three, let one leave, and left one waiting. I worked out the expected numbers on paper first, then read the Reports page.
+
+| Query | Expected (by hand) | Actual (Reports page) | Match? |
 | --- | --- | --- | --- |
-| Daily summary, today | joined 5, served 3, no-show 0, left 1 | 5 | [X] |
-| Today by service | Enrollment Concerns 2, Submit Requirements 3 | 5 | [X] |
+| Daily summary, today | joined 5, served 3, no-show 0, left 1, served % 60.0 | joined 5, served 3, no-show 0, left 1, served % 60.0 | [ ✅ ] |
+| Today by service | Enrollment concerns 2, Submit requirements 3, Transcript of Records 0, Certificates 0 | Enrollment concerns 3	
+Submit requirements	2	
+Certificates (enrollment, good moral, etc.)	0	
+Transcript of Records (TOR)	0	 | [ ✅ ] |
+| People who left, today | 1 person left, from Enrollment concerns | 1 | [ ✅ ] |

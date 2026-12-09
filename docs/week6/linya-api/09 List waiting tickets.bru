@@ -5,9 +5,15 @@ meta {
 }
 
 get {
-  url: {{base_url}}/api/v1/tickets?status=waiting
+  url: {{base_url}}/api/v1/tickets?status=waiting&service_id=1&limit=2
   body: none
   auth: none
+}
+
+params:query {
+  status: waiting
+  service_id: 1
+  limit: 2
 }
 
 tests {

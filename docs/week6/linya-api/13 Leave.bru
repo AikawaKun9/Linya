@@ -5,13 +5,13 @@ meta {
 }
 
 patch {
-  url: {{base_url}}/api/v1/tickets/{{ticket_id}}
+  url: {{base_url}}/api/v1/tickets/3
   body: json
   auth: none
 }
 
 body:json {
-  {"status": "left"}
+  {"status": "served"}
 }
 
 tests {

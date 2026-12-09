@@ -105,10 +105,6 @@ Lists the windows, by number.
 
 ```json
   { "id": 1, "number": 1 }
-  { "id": 2, "number": 2 }
-  { "id": 3, "number": 3 }
-  { "id": 4, "number": 4 }
-  { "id": 5, "number": 5 }
 ```
 
 **404 Not Found** (for example `/windows/99999`)
@@ -134,7 +130,7 @@ Adds a window.
 
 `number` is required, a whole number from 1 to 99, and must not exist yet.
 
-**201 Created** · `Location: /api/v1/windows/5`
+**201 Created** · `Location: /api/v1/windows/6`
 
 ```json
 { 
